@@ -1,0 +1,183 @@
+<div id="feedback-container">
+  <p>¿Qué te pareció la información?</p>
+
+  <div class="rating">
+    <img src="emojis/muy-feliz.png" data-value="5"
+         data-static="emojis/muy-feliz.png"
+         data-hover="emojis/muy-feliz.gif"
+         alt="Muy feliz">
+    <img src="emojis/feliz.png" data-value="4"
+         data-static="emojis/feliz.png"
+         data-hover="emojis/feliz.gif"
+         alt="Feliz">
+    <img src="emojis/neutral.png" data-value="3"
+         data-static="emojis/neutral.png"
+         data-hover="emojis/neutral.gif"
+         alt="Neutral">
+    <img src="emojis/triste.png" data-value="2"
+         data-static="emojis/triste.png"
+         data-hover="emojis/triste.gif"
+         alt="Triste">
+    <img src="emojis/enojado.png" data-value="1"
+         data-static="emojis/enojado.png"
+         data-hover="emojis/enojado.gif"
+         alt="Enojado">
+  </div>
+
+  <textarea id="comment" placeholder="¿Quieres dejarnos un comentario? (Opcional)"></textarea>
+  <button id="submit-button">Enviar</button>
+
+  <p id="thanks-message" style="display:none;"></p>
+</div>
+
+<style>
+  #feedback-container {
+    text-align: center;
+    max-width: 400px;
+    margin: 30px auto;
+    font-family: 'Segoe UI', sans-serif;
+    border: 1px solid #ccc;
+    padding: 20px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  }
+
+  .rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .rating img {
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+    transition: transform 0.3s;
+    border-radius: 12px;
+  }
+
+  .rating img:hover {
+    transform: scale(1.2);
+  }
+
+  textarea {
+    width: 100%;
+    height: 80px;
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    resize: none;
+    font-size: 1rem;
+    font-family: inherit;
+  }
+
+  #submit-button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  #submit-button:hover {
+    background-color: #45a049;
+  }
+
+  #thanks-message {
+    margin-top: 20px;
+    font-weight: bold;
+    color: #333;
+  }
+</style>
+
+<script>
+  let selectedRating = null;
+  const emojis = document.querySelectorAll(".rating img");
+  const thanksMessage = document.getElementById("thanks-message");
+  const submitButton = document.getElementById("submit-button");
+
+  const messages = [
+    "¡Gracias por tu opinión! 💬",
+    "¡Nos haces el día! ☀️",
+    "¡Tu opinión importa mucho! 🧠",
+    "¡Gracias por compartir tu perspectiva! 👀",
+    "¡Gracias! ¡Esto nos ayuda a mejorar! 🚀"
+  ];
+
+  emojis.forEach(img => {
+    img.addEventListener("mouseenter", () => {
+      if (img.dataset.value !== selectedRating) {
+        img.src = img.dataset.hover;
+      }
+    });
+
+
+    img.addEventListener("mouseleave", () => {
+      if (img.dataset.value !== selectedRating) {
+        img.src = img.dataset.static;
+      }
+    });
+
+    img.addEventListener("click", () => {
+      selectedRating = img.dataset.value;
+
+      // Resetear todos
+      emojis.forEach(g => {
+        g.src = g.dataset.static;
+        g.style.opacity = "0.5";
+      });
+
+      // Seleccionado
+      img.src = img.dataset.hover;
+      img.style.opacity = "1";
+    });
+
+    img.addEventListener("click", () => {
+  const ratingValue = img.dataset.value;
+  selectedRating = ratingValue;
+
+  // Restaurar todas a estado estático
+  emojis.forEach(g => {
+    g.src = g.dataset.static;
+    g.style.opacity = "0.5";
+  });
+
+  // Mostrar animación del emoji clickeado
+  img.src = img.dataset.hover;
+  img.style.opacity = "1";
+
+  // Luego de 1.5 segundos, volver a imagen estática
+  setTimeout(() => {
+    if (selectedRating === ratingValue) {
+      img.src = img.dataset.static;
+    }
+  }, 1500); // Puedes ajustar la duración (en milisegundos)
+});
+  });
+
+  submitButton.addEventListener("click", () => {
+    const comment = document.getElementById("comment").value;
+
+    if (!selectedRating) {
+      alert("Por favor selecciona una puntuación.");
+      return;
+    }
+
+    console.log("Puntaje:", selectedRating);
+    console.log("Comentario:", comment);
+
+    const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+    thanksMessage.textContent = randomMessage;
+    thanksMessage.style.display = "block";
+
+    emojis.forEach(g => g.style.pointerEvents = "none");
+    submitButton.disabled = true;
+    document.getElementById("comment").disabled = true;
+  });
+</script>
